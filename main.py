@@ -15,11 +15,17 @@ LINE = (
 
 
 def validate(line: str) -> None:
-    """Ensure the entry is a single line of 1-200 characters."""
+    """Ensure the entry is one sentence on a single line of 1-200 characters."""
     if not 1 <= len(line) <= 200:
         raise ValueError(f"entry must be 1-200 characters, got {len(line)}")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
+    if not line.endswith((".", "!", "?")):
+        raise ValueError("entry must end with ., !, or ?")
+    if len(line) > 1 and line[-2] in ".!?":
+        raise ValueError("entry must have exactly one terminal punctuation mark")
+    if any(break_mark in line for break_mark in (". ", "! ", "? ")):
+        raise ValueError("entry must be a single sentence with no internal breaks")
 
 
 def write_entry(line: str) -> Path:
